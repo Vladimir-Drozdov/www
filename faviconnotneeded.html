@@ -1,0 +1,49 @@
+<!-- <script>
+  (function() {
+    const newFavicon = '/local/favicons/emelya-logo.png';
+    const newIco = '/local/favicons/favicon.ico';   // если есть
+
+    function changeFavicon() {
+      // Заменяем все существующие
+      document.querySelectorAll('link[rel*="icon"], link[rel="apple-touch-icon"]').forEach(link => {
+        if (link.href.includes('/static/icons/') || link.href.includes('favicon')) {
+          link.href = newFavicon;
+        }
+      });
+
+      // Добавляем принудительно
+      let link = document.querySelector('link[rel="icon"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        link.type = 'image/png';
+        document.head.appendChild(link);
+      }
+      link.href = newFavicon;
+
+      // Apple touch icon
+      let apple = document.querySelector('link[rel="apple-touch-icon"]');
+      if (!apple) {
+        apple = document.createElement('link');
+        apple.rel = 'apple-touch-icon';
+        document.head.appendChild(apple);
+      }
+      apple.href = newFavicon;
+
+      // Меняем заголовок вкладки
+      document.title = 'Emelya MICASA';
+    }
+
+    // Запускаем сразу
+    changeFavicon();
+
+    // Следим за изменениями DOM (очень важно для HA)
+    const observer = new MutationObserver(changeFavicon);
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+
+    // Дополнительно запускаем несколько раз
+    setTimeout(changeFavicon, 500);
+    setTimeout(changeFavicon, 1500);
+    setTimeout(changeFavicon, 3000);
+  })();
+</script> -->

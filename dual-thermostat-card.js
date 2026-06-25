@@ -122,16 +122,20 @@ class DualThermostatCard extends LitElement {
   };
 
   constructor() {
-    super();
-    this.active = 0;
-    this.powerOn = false;
-    this._cardReady = false;
-    this._visible = false;
-    this._holdTimer = null;
-    this._lastTap = 0;
-    this.card1 = null;
-    this.card2 = null;
-    this._expectedPower = null;
+      super();
+      this.active = 0;
+      this.powerOn = false;
+      this._cardReady = false;
+      this._visible = false;
+      this._holdTimer = null;
+      this._tapTimer = null;
+      this._lastTap = 0;
+      this.card1 = null;
+      this.card2 = null;
+      this._expectedPower = null;
+      this._cachedMods = null;
+      this._lastEntity1 = undefined;
+      this._lastEntity2 = undefined;
   }
 
   clone(value) {
@@ -156,7 +160,7 @@ class DualThermostatCard extends LitElement {
     const e1 = config.entity1;
     const e2 = config.entity2;
 
-    if (e1 !== this._lastEntity1 || e2 !== this._lastEntity2) {
+    if (!this._cachedMods || e1 !== this._lastEntity1 || e2 !== this._lastEntity2) {
       this._cachedMods = this.buildDualThermostatCardMods(e1, e2);
       this._lastEntity1 = e1;
       this._lastEntity2 = e2;
@@ -211,6 +215,7 @@ class DualThermostatCard extends LitElement {
       this._offscreen.style.cssText = "position:fixed;left:-9999px;top:-9999px;width:400px;visibility:hidden;pointer-events:none;";
       document.body.appendChild(this._offscreen);
     }
+    this._offscreen.replaceChildren(); // очищаем старые карточки перед добавлением новых
 
     try {
       const card1 = document.createElement("hui-thermostat-card");
@@ -268,7 +273,27 @@ class DualThermostatCard extends LitElement {
 
   _waitForCardModReady(card) {
     return new Promise((resolve) => {
-      setTimeout(resolve, 300);
+      const check = () => {
+        const shadow = card.shadowRoot;
+        if (!shadow) return false;
+        const styles = shadow.querySelectorAll("style");
+        for (const s of styles) {
+          if (s.textContent?.includes("#1C1B1F")) return true;
+        }
+        return false;
+      };
+
+      if (check()) { resolve(); return; }
+
+      const mo = new MutationObserver(() => {
+        if (check()) { mo.disconnect(); resolve(); }
+      });
+
+      if (card.shadowRoot) {
+        mo.observe(card.shadowRoot, { childList: true, subtree: true, characterData: true });
+      }
+
+      setTimeout(() => { mo.disconnect(); resolve(); }, 1000);
     });
   }
 
@@ -529,66 +554,30 @@ class DualThermostatCard extends LitElement {
   firstUpdated() {
     const frame = this.shadowRoot.querySelector(".card");
     if (frame) {
-      frame.addEventListener("pointerdown", this._onPointerDown.bind(this));
-      frame.addEventListener("pointerup", this._onPointerUp.bind(this));
-      frame.addEventListener("click", this._onClick.bind(this));
+      this._onPointerDownBound = this._onPointerDown.bind(this);
+      this._onPointerUpBound = this._onPointerUp.bind(this);
+      this._onClickBound = this._onClick.bind(this);
+      frame.addEventListener("pointerdown", this._onPointerDownBound);
+      frame.addEventListener("pointerup", this._onPointerUpBound);
+      frame.addEventListener("click", this._onClickBound);
     }
-
-    this._waitForCardMod();
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    if (this._holdTimer) clearTimeout(this._holdTimer);
+    if (this._tapTimer) clearTimeout(this._tapTimer);
+    if (this._offscreen) {
+      this._offscreen.remove();
+      this._offscreen = null;
+    }
+    const frame = this.shadowRoot?.querySelector(".card");
+    if (frame) {
+      if (this._onPointerDownBound) frame.removeEventListener("pointerdown", this._onPointerDownBound);
+      if (this._onPointerUpBound) frame.removeEventListener("pointerup", this._onPointerUpBound);
+      if (this._onClickBound) frame.removeEventListener("click", this._onClickBound);
+    }
   }
 
-  _waitForCardMod() {
-    const card = this.active === 0 ? this.card1 : this.card2;
-    if (!card) { this._visible = true; return; }
-
-    const checkShadow = () => {
-      const shadow = card.shadowRoot;
-      if (!shadow) return false;
-      // card-mod вставляет style с непустым содержимым
-      const styles = shadow.querySelectorAll("style");
-      for (const s of styles) {
-        if (s.textContent && s.textContent.includes("#1C1B1F")) return true;
-      }
-      return false;
-    };
-
-    if (checkShadow()) {
-      requestAnimationFrame(() => requestAnimationFrame(() => { this._visible = true; }));
-      return;
-    }
-
-    const waitForShadow = (resolve) => {
-      const card = this.active === 0 ? this.card1 : this.card2;
-      if (!card) { resolve(); return; }
-      if (card.shadowRoot) { resolve(card.shadowRoot); return; }
-      // shadowRoot ещё не создан - ждём через customElements upgrade
-      setTimeout(() => waitForShadow(resolve), 20);
-    };
-
-    waitForShadow((shadow) => {
-      if (!shadow) { this._visible = true; return; }
-
-      if (checkShadow()) {
-        requestAnimationFrame(() => requestAnimationFrame(() => { this._visible = true; }));
-        return;
-      }
-
-      const mo = new MutationObserver(() => {
-        if (checkShadow()) {
-          mo.disconnect();
-          requestAnimationFrame(() => requestAnimationFrame(() => { this._visible = true; }));
-        }
-      });
-
-      mo.observe(shadow, { childList: true, subtree: true, characterData: true });
-
-      // Страховка
-      setTimeout(() => {
-        mo.disconnect();
-        if (!this._visible) this._visible = true;
-      }, 1000);
-    });
-  }
 
   updatePowerState() {
     if (!this._hass) return;
@@ -626,6 +615,7 @@ class DualThermostatCard extends LitElement {
     const now = Date.now();
     if (this._lastTap && now - this._lastTap < 300) {
       if (hasAction(this.config, 'double_tap_action')) {
+        clearTimeout(this._tapTimer);
         e.stopImmediatePropagation();
         this._performAction('double_tap');
         this._lastTap = 0;
@@ -633,7 +623,8 @@ class DualThermostatCard extends LitElement {
       }
     }
     this._lastTap = now;
-    setTimeout(() => {
+    clearTimeout(this._tapTimer);
+    this._tapTimer = setTimeout(() => {
       if (this._lastTap === now) this._performAction('tap');
     }, 320);
   }
@@ -656,28 +647,6 @@ class DualThermostatCard extends LitElement {
         this._visible = true;
       }));
     });
-  }
-  _waitForCardRender() {
-    const container = this.shadowRoot.querySelector(".thermo-container");
-    if (!container) { this._visible = true; return; }
-
-    // Текущая карточка могла уже иметь размер (кэш) - проверяем сразу
-    if (container.getBoundingClientRect().height > 0) {
-      requestAnimationFrame(() => requestAnimationFrame(() => { this._visible = true; }));
-      return;
-    }
-
-    const ro = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.contentRect.height > 0) {
-          ro.disconnect();
-          requestAnimationFrame(() => requestAnimationFrame(() => { this._visible = true; }));
-          return;
-        }
-      }
-    });
-    ro.observe(container);
-    setTimeout(() => { if (!this._visible) { ro.disconnect(); this._visible = true; } }, 800);
   }
 
   togglePower(e) {
@@ -942,6 +911,6 @@ window.customCards.push({
   name: "Dual Thermostat Card",
   description: "Два термостата с переключателем режимов",
   preview: true,
-  // -- Ключевое поле: без него HA не знает какой элемент открывать в редакторе
+  // Ключевое поле: без него HA не знает какой элемент открывать в редакторе
   documentationURL: "https://github.com/",
 });

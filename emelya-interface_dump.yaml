@@ -1,0 +1,933 @@
+kiosk_mode:
+  hide_sidebar: true
+  hide_header: true
+views:
+  - type: sections
+    sections:
+      - type: grid
+        columns: 1
+        cards:
+          - type: custom:emelya-header-card
+            base_path: /local
+            person_entity: person.vladimir
+            weather_entity: weather.demo_weather_south
+            grid_options:
+              columns: full
+            person_entities:
+              - person.vladimir_drozdov
+              - device_tracker.demo_anne_therese
+              - device_tracker.demo_paulus
+              - device_tracker.demo_home_boy
+              - person.zigbee
+              - person.zigbee2
+            background_image: /api/image/serve/4ee75cf0259a133616e921d9a412c780/original
+            tap_action:
+              action: more-info
+            double_tap_action:
+              action: toggle
+            weather_icons:
+              rainy: mdi:weather-rainy
+              sunny: mdi:white-balance-sunny
+              clear: mdi:weather-sunny
+              default: mdi:ab-testing
+            mode_entity_home: input_boolean.kitchen_active
+            mode_entity_night: input_boolean.night_mode
+            mode_entity_away: input_boolean.left_home
+        column_span: 4
+      - type: grid
+        columns: 1
+        cards:
+          - actions:
+              - icon: /local/images/icons/door_open.svg
+                label: "Пришли
+
+                  домой"
+                service:
+                  domain: script
+                  action: turn_on
+                tap_action:
+                  action: toggle
+                hold_action:
+                  action: more-info
+                double_tap_action:
+                  action: none
+                entity: input_boolean.kitchen_active
+              - icon: /local/images/icons/door_front.svg
+                label: "Ушли
+
+                  из дома"
+                service:
+                  domain: script
+                  action: turn_on
+                tap_action:
+                  action: toggle
+                hold_action:
+                  action: more-info
+                double_tap_action:
+                  action: none
+                entity: input_boolean.left_home
+              - icon: /local/images/icons/cresent_moon.svg
+                label: "Ночной \nрежим"
+                service:
+                  domain: script
+                  action: turn_on
+                tap_action:
+                  action: toggle
+                hold_action:
+                  action: more-info
+                double_tap_action:
+                  action: none
+                entity: input_boolean.night_mode
+              - divider: true
+              - icon: /local/images/icons/lightbulb.svg
+                label: "Тёплое
+
+                  освещение"
+                service:
+                  domain: light
+                  action: turn_on
+                  data:
+                    entity_id: light.warm
+                tap_action:
+                  action: toggle
+                hold_action:
+                  action: more-info
+                double_tap_action:
+                  action: none
+                entity: input_boolean.warm_light
+              - icon: /local/images/icons/lightbulb_turnoff.svg
+                label: "Холодное
+
+                  освещение"
+                service:
+                  domain: light
+                  action: turn_on
+                  data:
+                    entity_id: light.cold
+                tap_action:
+                  action: toggle
+                hold_action:
+                  action: more-info
+                double_tap_action:
+                  action: none
+                entity: input_boolean.cold_light
+              - icon: /local/images/icons/clock.svg
+                label: "Авто
+
+                  освещение"
+                service:
+                  domain: automation
+                  action: turn_on
+                  data:
+                    entity_id: automation.auto_light
+                tap_action:
+                  action: toggle
+                hold_action:
+                  action: more-info
+                double_tap_action:
+                  action: none
+                entity: input_boolean.auto_light
+              - divider: true
+              - icon: /local/images/icons/no_drop.svg
+                label: "Перекрыть
+
+                  водоснабжение"
+                service:
+                  domain: switch
+                  action: turn_off
+                  data:
+                    entity_id: switch.water_valve
+                tap_action:
+                  action: toggle
+                hold_action:
+                  action: more-info
+                double_tap_action:
+                  action: none
+                entity: input_boolean.stop_water
+            type: custom:emelya-quick-actions
+            base_path: /local
+            grid_options:
+              columns: full
+        column_span: 4
+      - type: grid
+        columns: 1
+        cards:
+          - type: custom:emelya-rooms-row
+            grid_options:
+              columns: full
+            rooms:
+              - name: Кухня-гостиная
+                background: /api/image/serve/29969f1531915e2868857b7c90f5db3c/original
+                icon: /local/images/icons/dining_room.svg
+                entity: number.temperature_setting
+                tap_action:
+                  action: call-service
+                  service: input_select.select_option
+                  data:
+                    entity_id: input_select.vybor_komnaty
+                    option: kitchen
+                  target: {}
+              - name: Лоджия
+                background: /api/image/serve/60c585ab39f45bc7f48f563e6c50c425/original
+                icon: /local/images/icons/hall.svg
+                tap_action:
+                  action: call-service
+                  data:
+                    entity_id: input_select.vybor_komnaty
+                    option: loggia
+                  target: {}
+                  service: input_select.select_option
+              - name: Прихожая
+                background: /api/image/serve/3dbbce436b4ecc52ae568dcb28bc8eb7/original
+                icon: /local/images/icons/entrance.svg
+                tap_action:
+                  action: call-service
+                  service: input_select.select_option
+                  data:
+                    entity_id: input_select.vybor_komnaty
+                    option: hallway
+              - name: Общий санузел
+                background: /api/image/serve/3f919a8a39c9a41a3d4daeab8e963ca9/original
+                icon: /local/images/icons/toilet.svg
+                tap_action:
+                  action: call-service
+                  service: input_select.select_option
+                  data:
+                    entity_id: input_select.vybor_komnaty
+                    option: bathroom
+                entity: sensor.outside_temperature
+              - name: Спальня
+                background: /api/image/serve/da47d0d0caa9e4c2856c57a939e2d957/original
+                icon: /local/images/icons/bedroom.svg
+                tap_action:
+                  action: call-service
+                  service: input_select.select_option
+                  data:
+                    entity_id: input_select.vybor_komnaty
+                    option: bedroom
+        column_span: 4
+      - type: grid
+        columns: 1
+        square: false
+        cards:
+          - title: ""
+            show_header: true
+            cards:
+              - base_path: /local
+                type: custom:emelya-media-columns
+                tv: media_player.lg_tv_2
+                speaker: media_player.yandex_station
+                speaker_bg: /api/image/serve/37cbdf2a971b7ea54082d6b87826d283/original
+                tv_bg: /api/image/serve/56e4ca5e69386e5453ec2ea07798d77d/original
+              - entity1: climate.heatpump
+                name1: Тёплый пол
+                entity2: climate.hvac
+                name2: Кондиционер
+                power_icon: /local/images/power.png
+                heat_icon: /local/images/heat.png
+                cool_icon: /local/images/cool.png
+                base_path: /local
+                type: custom:dual-thermostat-card
+              - tap_action:
+                  action: more-info
+                hold_action:
+                  action: none
+                double_tap_action:
+                  action: none
+                base_path: /local
+                type: custom:emelya-vacuum-cleaner
+                entity: vacuum.demo_vacuum_0_ground_floor
+                mode_labels:
+                  min: Минимальный
+                  medium: Средний
+                  high: Высокий
+                  max: Максимальный
+              - title: Освещение
+                subtitle: Мастер-выключатель
+                tiles:
+                  - type: tile
+                    entity: light.dummy_living_room_light
+                    features:
+                      - type: light-brightness
+                    name: Общий свет
+                  - type: tile
+                    entity: light.office_rgbw_lights
+                    features:
+                      - type: light-brightness
+                    name: Лампа
+                  - type: tile
+                    entity: light.kitchen_lights
+                    features:
+                      - type: light-brightness
+                    name: Подсветка кухни
+                tap_action:
+                  action: none
+                hold_action:
+                  action: none
+                double_tap_action:
+                  action: none
+                base_path: /local
+                type: custom:emelya-light-panel-hui
+              - base_path: /local
+                type: custom:emelya-coffee-card
+                entity: switch.coffee_machine
+                coffee_entity: input_select.coffee
+              - base_path: /local
+                type: custom:emelya-kettle
+                entity: switch.kettle
+                power_entity: switch.kettle
+                temp_entity: input_number.kettle_temp
+                preheat_temp: 60
+                boil_temp: 100
+                background_image: /api/image/serve/ac8409ab866b8a87b5f5636b418f0d75/original
+              - tap_action:
+                  action: more-info
+                hold_action:
+                  action: none
+                double_tap_action:
+                  action: none
+                base_path: /local
+                type: custom:emelya-oven-card
+                entity: climate.oven
+                power_entity: climate.oven
+                temp_entity: input_number.oven_temp
+                timer_entity: input_number.oven_timer
+                background_image: /api/image/serve/083c8fc300b738809dc52ae1fd730873/original
+              - type: tile
+                entity: cover.kitchen_window
+                name: Шторы
+                vertical: false
+                features:
+                  - type: cover-open-close
+                features_position: bottom
+                card_mod:
+                  style:
+                    .:
+                      "\n      :host {\n        border-radius: 24px !important;\n       \
+                      \ --ha-card-border-radius: 24px !important;\n        border-color: transparent\
+                      \ !important;\n        --ha-card-border-color: transparent !important;\n\
+                      \        --divider-color: transparent !important;\n      }\n\n     \
+                      \ ha-card {\n        background-color: #1C1B1F !important;\n       \
+                      \ height: 132px !important;\n        box-sizing: border-box !important;\n\
+                      \        --tile-color: transparent !important;\n        padding: 16px\
+                      \ !important;\n      }\n\n      ha-card::before {\n        content:\
+                      \ \"\" !important;\n        position: absolute !important;\n       \
+                      \ inset: 0 !important;\n        padding: 1px !important;\n        border-radius:\
+                      \ inherit !important;\n        background: linear-gradient(\n      \
+                      \    165deg,\n          rgba(101, 101, 101, 0) 0%,\n          #656565\
+                      \ 50%,\n          rgba(101, 101, 101, 0) 100%\n        ) !important;\n\
+                      \        pointer-events: none !important;\n        -webkit-mask:\n \
+                      \         linear-gradient(#fff 0 0) content-box,\n          linear-gradient(#fff\
+                      \ 0 0);\n        -webkit-mask-composite: xor !important;\n        mask-composite:\
+                      \ exclude !important;\n      }\n\n      ha-card hui-card-features {\n\
+                      \        padding-right: 0 !important;\n        padding-left: 0 !important;\n\
+                      \      }\n\n      ha-tile-icon {\n        display: none !important;\n\
+                      \        opacity: 0 !important;\n        visibility: hidden !important;\n\
+                      \      }\n\n      ha-tile-info {\n        display: flex !important;\n\
+                      \        flex-direction: row !important;\n        justify-content: space-between\
+                      \ !important;\n        width: 100% !important;\n        flex-wrap: nowrap\
+                      \ !important;\n      }\n\n      ha-tile-info span:nth-child(2) {\n \
+                      \       text-align: right !important;\n        color: rgba(255, 255,\
+                      \ 255, 0.50) !important;\n        opacity: 1 !important;\n        font-size:\
+                      \ 15px !important;\n        font-style: normal !important;\n       \
+                      \ font-weight: 400 !important;\n        line-height: 20px !important;\n\
+                      \      }\n\n      ha-tile-info span:nth-child(1) {\n        font-family:\
+                      \ Roboto !important;\n        font-size: 16px !important;\n        font-style:\
+                      \ normal !important;\n        font-weight: 600 !important;\n       \
+                      \ line-height: 20px !important;\n      }\n    "
+                    ha-tile-container:
+                      $:
+                        "\n        .content {\n          padding-top: 0 !important;\n   \
+                        \       padding-right: 0 !important;\n          padding-left: 0 !important;\n\
+                        \          align-items: start !important;\n          flex-grow: 0\
+                        \ !important;\n          flex-shrink: 0 !important;\n          flex-basis:\
+                        \ 0% !important;\n          flex: 0 0 0% !important;\n          height:\
+                        \ 50% !important;\n        }\n\n        .container {\n          justify-content:\
+                        \ space-between !important;\n        }\n      "
+                      ha-tile-info $:
+                        "\n        .info {\n          flex-direction: row !important;\n\
+                        \          justify-content: space-between !important;\n          align-items:\
+                        \ center !important;\n        }\n      "
+                      hui-card-features $:
+                        hui-card-feature $:
+                          hui-cover-open-close-card-feature $:
+                            ha-control-button-group:
+                              ha-control-button:
+                                $:
+                                  "\n                  .button::before {\n              \
+                                  \      content: none !important;\n                    background-color:\
+                                  \ transparent !important;\n                    transition:\
+                                  \ none !important;\n                    opacity: 0 !important;\n\
+                                  \                  }\n\n                  .button ha-ripple\
+                                  \ {\n                    --md-ripple-hover-color: transparent\
+                                  \ !important;\n                    --md-ripple-pressed-color:\
+                                  \ transparent !important;\n                  }\n       \
+                                  \         "
+                              .:
+                                "\n                ha-control-button {\n                \
+                                \  background-color: #343239 !important;\n               \
+                                \   position: relative !important;\n                }\n\n\
+                                \                ha-control-button:nth-child(2)::after, \n\
+                                \                ha-control-button:nth-child(3)::after{\n\
+                                \                  content: \"\" !important;\n           \
+                                \       position: absolute !important;\n                 \
+                                \ inset: 0 !important;\n                  padding: 1px !important;\n\
+                                \                  border-radius: inherit !important;\n  \
+                                \                background: linear-gradient(\n          \
+                                \          165deg,\n                    rgba(101, 101, 101,\
+                                \ 0) 0%,\n                    #656565 50%,\n             \
+                                \       rgba(101, 101, 101, 0) 100%\n                  ) !important;\n\
+                                \                  pointer-events: none !important;\n    \
+                                \              -webkit-mask:\n                    linear-gradient(#fff\
+                                \ 0 0) content-box,\n                    linear-gradient(#fff\
+                                \ 0 0);\n                  -webkit-mask-composite: xor !important;\n\
+                                \                  mask-composite: exclude !important;\n \
+                                \               }\n                ha-control-button:nth-child(4)::after{\n\
+                                \                  content: \"\" !important;\n           \
+                                \       position: absolute !important;\n                 \
+                                \ inset: 0 !important;\n                  padding: 1px !important;\n\
+                                \                  border-radius: inherit !important;\n  \
+                                \                background: linear-gradient(\n          \
+                                \          15deg,\n                    rgba(101, 101, 101,\
+                                \ 0) 0%,\n                    #656565 50%,\n             \
+                                \       rgba(101, 101, 101, 0) 100%\n                  ) !important;\n\
+                                \                  pointer-events: none !important;\n    \
+                                \              -webkit-mask:\n                    linear-gradient(#fff\
+                                \ 0 0) content-box,\n                    linear-gradient(#fff\
+                                \ 0 0);\n                  -webkit-mask-composite: xor !important;\n\
+                                \                  mask-composite: exclude !important;\n \
+                                \               }\n\n                ha-control-button[disabled]\
+                                \ {\n                  background-color: #4D4A54 !important;\n\
+                                \                }\n\n                ha-control-button:nth-child(2)::before\
+                                \ {\n                  content: \"\";\n                  position:\
+                                \ absolute !important;\n                  top: 50% !important;\n\
+                                \                  left: 50% !important;\n               \
+                                \   width: 6px !important;\n                  height: 6px\
+                                \ !important;\n                  border-right: 2px solid white\
+                                \ !important;\n                  border-bottom: 2px solid\
+                                \ white !important;\n                  transform: translate(-50%,\
+                                \ -50%) rotate(45deg) !important;\n                }\n\n \
+                                \               ha-control-button:nth-child(4)::before {\n\
+                                \                  content: \"\";\n                  position:\
+                                \ absolute !important;\n                  top: 50% !important;\n\
+                                \                  left: 50% !important;\n               \
+                                \   width: 6px !important;\n                  height: 6px\
+                                \ !important;\n                  border-right: 2px solid white\
+                                \ !important;\n                  border-bottom: 2px solid\
+                                \ white !important;\n                  transform: translate(-50%,\
+                                \ 0%) rotate(-135deg) !important;\n                }\n\n \
+                                \               ha-control-button:nth-child(even) {\n    \
+                                \              display: flex !important;\n               \
+                                \   height: 56px !important;\n                  padding: 20px\
+                                \ !important;\n                  justify-content: center !important;\n\
+                                \                  align-items: center !important;\n     \
+                                \             gap: 8px !important;\n                  flex:\
+                                \ 1 0 0 !important;\n                  border-radius: 16px\
+                                \ !important;\n                  box-sizing: border-box !important;\n\
+                                \                }\n\n                ha-control-button:nth-child(3)\
+                                \ {\n                  display: flex !important;\n       \
+                                \           width: 56px !important;\n                  height:\
+                                \ 56px !important;\n                  padding: 20px !important;\n\
+                                \                  justify-content: center !important;\n \
+                                \                 align-items: center !important;\n      \
+                                \            gap: 8px !important;\n                  flex-grow:\
+                                \ 0 !important;\n                  flex-basis: 56px !important;\n\
+                                \                  border-radius: 96px !important;\n     \
+                                \             background: #343239 !important;\n          \
+                                \        box-sizing: border-box !important;\n            \
+                                \    }\n\n                ha-control-button:nth-child(3)::before\
+                                \ {\n                  content: \"\";\n                  position:\
+                                \ absolute !important;\n                  top: 50% !important;\n\
+                                \                  left: 50% !important;\n               \
+                                \   width: 12px !important;\n                  height: 12px\
+                                \ !important;\n                  background: white !important;\n\
+                                \                  border-radius: 1px !important;\n      \
+                                \            transform: translate(-50%, -50%) !important;\n\
+                                \                }\n\n                ha-control-button ha-svg-icon\
+                                \ {\n                  display: none !important;\n       \
+                                \           opacity: 0 !important;\n                  visibility:\
+                                \ hidden !important;\n                }\n              "
+              - base_path: /local
+                type: custom:emelya-humidifier-card
+                entity: humidifier.humidifier
+                mode_entity: input_select.humidifier
+                background_image: /api/image/serve/43ba6fc9cb37a5091477ebae629a5601/original
+                mode_labels:
+                  auto: Авто
+                  manual: Ручной
+                  sleep: Спящий
+              - base_path: /local
+                type: custom:emelya-hood-card
+                entity: fan.ceiling_fan
+                background_image: /api/image/serve/aa9a554179345ba86bd8ff87415c5fc0/original
+              - base_path: /local
+                type: custom:emelya-dishwasher
+                entity: switch.dishwasher
+                mode_entity: input_select.dishwasher
+                label_on: Включено
+                label_off: Выключено
+            type: custom:my-element
+            visibility:
+              - condition: state
+                entity: input_select.vybor_komnaty
+                state: kitchen
+            grid_options:
+              columns: full
+              rows: auto
+        column_span: 4
+        visibility:
+          - condition: state
+            entity: input_select.vybor_komnaty
+            state: kitchen
+      - type: grid
+        cards:
+          - title: ""
+            show_header: false
+            cards:
+              - base_path: /local
+                type: custom:emelya-kettle
+                entity: switch.kettle
+                power_entity: switch.kettle
+                temp_entity: input_number.kettle_temp
+                preheat_temp: 60
+                boil_temp: 100
+                background_image: /api/image/serve/5dbb3f4d7b4f37887941d6c43dd8dc7f/original
+              - base_path: /local
+                type: custom:emelya-coffee-card
+                entity: switch.coffee_machine
+                coffee_entity: input_select.coffee
+                background_image: /api/image/serve/0fbf049251b6dfdb9de311032dec644d/original
+              - type: tile
+                entity: cover.hall_window
+                name: Шторы
+                vertical: false
+                features:
+                  - type: cover-open-close
+                features_position: bottom
+                card_mod:
+                  style:
+                    .:
+                      "\n      :host {\n        border-radius: 24px !important;\n       \
+                      \ --ha-card-border-radius: 24px !important;\n        border-color: transparent\
+                      \ !important;\n        --ha-card-border-color: transparent !important;\n\
+                      \        --divider-color: transparent !important;\n      }\n\n     \
+                      \ ha-card {\n        background-color: #1C1B1F !important;\n       \
+                      \ height: 132px !important;\n        box-sizing: border-box !important;\n\
+                      \        --tile-color: transparent !important;\n        padding: 16px\
+                      \ !important;\n      }\n\n      ha-card::before {\n        content:\
+                      \ \"\" !important;\n        position: absolute !important;\n       \
+                      \ inset: 0 !important;\n        padding: 1px !important;\n        border-radius:\
+                      \ inherit !important;\n        background: linear-gradient(\n      \
+                      \    165deg,\n          rgba(101, 101, 101, 0) 0%,\n          #656565\
+                      \ 50%,\n          rgba(101, 101, 101, 0) 100%\n        ) !important;\n\
+                      \        pointer-events: none !important;\n        -webkit-mask:\n \
+                      \         linear-gradient(#fff 0 0) content-box,\n          linear-gradient(#fff\
+                      \ 0 0);\n        -webkit-mask-composite: xor !important;\n        mask-composite:\
+                      \ exclude !important;\n      }\n\n      ha-card hui-card-features {\n\
+                      \        padding-right: 0 !important;\n        padding-left: 0 !important;\n\
+                      \      }\n\n      ha-tile-icon {\n        display: none !important;\n\
+                      \        opacity: 0 !important;\n        visibility: hidden !important;\n\
+                      \      }\n\n      ha-tile-info {\n        display: flex !important;\n\
+                      \        flex-direction: row !important;\n        justify-content: space-between\
+                      \ !important;\n        width: 100% !important;\n        flex-wrap: nowrap\
+                      \ !important;\n      }\n\n      ha-tile-info span:nth-child(2) {\n \
+                      \       text-align: right !important;\n        color: rgba(255, 255,\
+                      \ 255, 0.50) !important;\n        opacity: 1 !important;\n        font-size:\
+                      \ 15px !important;\n        font-style: normal !important;\n       \
+                      \ font-weight: 400 !important;\n        line-height: 20px !important;\n\
+                      \      }\n\n      ha-tile-info span:nth-child(1) {\n        font-family:\
+                      \ Roboto !important;\n        font-size: 16px !important;\n        font-style:\
+                      \ normal !important;\n        font-weight: 600 !important;\n       \
+                      \ line-height: 20px !important;\n      }\n    "
+                    ha-tile-container:
+                      $:
+                        "\n        .content {\n          padding-top: 0 !important;\n   \
+                        \       padding-right: 0 !important;\n          padding-left: 0 !important;\n\
+                        \          align-items: start !important;\n          flex-grow: 0\
+                        \ !important;\n          flex-shrink: 0 !important;\n          flex-basis:\
+                        \ 0% !important;\n          flex: 0 0 0% !important;\n          height:\
+                        \ 50% !important;\n        }\n\n        .container {\n          justify-content:\
+                        \ space-between !important;\n        }\n      "
+                      ha-tile-info $:
+                        "\n        .info {\n          flex-direction: row !important;\n\
+                        \          justify-content: space-between !important;\n          align-items:\
+                        \ center !important;\n        }\n      "
+                      hui-card-features $:
+                        hui-card-feature $:
+                          hui-cover-open-close-card-feature $:
+                            ha-control-button-group:
+                              ha-control-button:
+                                $:
+                                  "\n                  .button::before {\n              \
+                                  \      content: none !important;\n                    background-color:\
+                                  \ transparent !important;\n                    transition:\
+                                  \ none !important;\n                    opacity: 0 !important;\n\
+                                  \                  }\n\n                  .button ha-ripple\
+                                  \ {\n                    --md-ripple-hover-color: transparent\
+                                  \ !important;\n                    --md-ripple-pressed-color:\
+                                  \ transparent !important;\n                  }\n       \
+                                  \         "
+                              .:
+                                "\n                ha-control-button {\n                \
+                                \  background-color: #343239 !important;\n               \
+                                \   position: relative !important;\n                }\n\n\
+                                \                ha-control-button:nth-child(2)::after, \n\
+                                \                ha-control-button:nth-child(3)::after{\n\
+                                \                  content: \"\" !important;\n           \
+                                \       position: absolute !important;\n                 \
+                                \ inset: 0 !important;\n                  padding: 1px !important;\n\
+                                \                  border-radius: inherit !important;\n  \
+                                \                background: linear-gradient(\n          \
+                                \          165deg,\n                    rgba(101, 101, 101,\
+                                \ 0) 0%,\n                    #656565 50%,\n             \
+                                \       rgba(101, 101, 101, 0) 100%\n                  ) !important;\n\
+                                \                  pointer-events: none !important;\n    \
+                                \              -webkit-mask:\n                    linear-gradient(#fff\
+                                \ 0 0) content-box,\n                    linear-gradient(#fff\
+                                \ 0 0);\n                  -webkit-mask-composite: xor !important;\n\
+                                \                  mask-composite: exclude !important;\n \
+                                \               }\n                ha-control-button:nth-child(4)::after{\n\
+                                \                  content: \"\" !important;\n           \
+                                \       position: absolute !important;\n                 \
+                                \ inset: 0 !important;\n                  padding: 1px !important;\n\
+                                \                  border-radius: inherit !important;\n  \
+                                \                background: linear-gradient(\n          \
+                                \          15deg,\n                    rgba(101, 101, 101,\
+                                \ 0) 0%,\n                    #656565 50%,\n             \
+                                \       rgba(101, 101, 101, 0) 100%\n                  ) !important;\n\
+                                \                  pointer-events: none !important;\n    \
+                                \              -webkit-mask:\n                    linear-gradient(#fff\
+                                \ 0 0) content-box,\n                    linear-gradient(#fff\
+                                \ 0 0);\n                  -webkit-mask-composite: xor !important;\n\
+                                \                  mask-composite: exclude !important;\n \
+                                \               }\n\n                ha-control-button[disabled]\
+                                \ {\n                  background-color: #4D4A54 !important;\n\
+                                \                }\n\n                ha-control-button:nth-child(2)::before\
+                                \ {\n                  content: \"\";\n                  position:\
+                                \ absolute !important;\n                  top: 50% !important;\n\
+                                \                  left: 50% !important;\n               \
+                                \   width: 6px !important;\n                  height: 6px\
+                                \ !important;\n                  border-right: 2px solid white\
+                                \ !important;\n                  border-bottom: 2px solid\
+                                \ white !important;\n                  transform: translate(-50%,\
+                                \ -50%) rotate(45deg) !important;\n                }\n\n \
+                                \               ha-control-button:nth-child(4)::before {\n\
+                                \                  content: \"\";\n                  position:\
+                                \ absolute !important;\n                  top: 50% !important;\n\
+                                \                  left: 50% !important;\n               \
+                                \   width: 6px !important;\n                  height: 6px\
+                                \ !important;\n                  border-right: 2px solid white\
+                                \ !important;\n                  border-bottom: 2px solid\
+                                \ white !important;\n                  transform: translate(-50%,\
+                                \ 0%) rotate(-135deg) !important;\n                }\n\n \
+                                \               ha-control-button:nth-child(even) {\n    \
+                                \              display: flex !important;\n               \
+                                \   height: 56px !important;\n                  padding: 20px\
+                                \ !important;\n                  justify-content: center !important;\n\
+                                \                  align-items: center !important;\n     \
+                                \             gap: 8px !important;\n                  flex:\
+                                \ 1 0 0 !important;\n                  border-radius: 16px\
+                                \ !important;\n                  box-sizing: border-box !important;\n\
+                                \                }\n\n                ha-control-button:nth-child(3)\
+                                \ {\n                  display: flex !important;\n       \
+                                \           width: 56px !important;\n                  height:\
+                                \ 56px !important;\n                  padding: 20px !important;\n\
+                                \                  justify-content: center !important;\n \
+                                \                 align-items: center !important;\n      \
+                                \            gap: 8px !important;\n                  flex-grow:\
+                                \ 0 !important;\n                  flex-basis: 56px !important;\n\
+                                \                  border-radius: 96px !important;\n     \
+                                \             background: #343239 !important;\n          \
+                                \        box-sizing: border-box !important;\n            \
+                                \    }\n\n                ha-control-button:nth-child(3)::before\
+                                \ {\n                  content: \"\";\n                  position:\
+                                \ absolute !important;\n                  top: 50% !important;\n\
+                                \                  left: 50% !important;\n               \
+                                \   width: 12px !important;\n                  height: 12px\
+                                \ !important;\n                  background: white !important;\n\
+                                \                  border-radius: 1px !important;\n      \
+                                \            transform: translate(-50%, -50%) !important;\n\
+                                \                }\n\n                ha-control-button ha-svg-icon\
+                                \ {\n                  display: none !important;\n       \
+                                \           opacity: 0 !important;\n                  visibility:\
+                                \ hidden !important;\n                }\n              "
+              - entity: light.office_rgbw_lights
+                name: Лампа
+                image: ""
+                base_path: /local
+                tap_action:
+                  action: more-info
+                hold_action:
+                  action: none
+                double_tap_action:
+                  action: none
+                type: custom:emelya-lamp-card
+                background_image: /api/image/serve/d754157f1b0756d3a6c6b05dd1514582/original
+              - entity1: climate.loggia_thermostat
+                name1: Тёплый пол
+                entity2: climate.loggia_thermostat_cool
+                name2: Кондиционер
+                power_icon: /local/images/power.png
+                heat_icon: /local/images/heat.png
+                cool_icon: /local/images/cool.png
+                base_path: /local
+                type: custom:dual-thermostat-card
+              - tap_action:
+                  action: more-info
+                hold_action:
+                  action: none
+                double_tap_action:
+                  action: none
+                base_path: /local
+                type: custom:emelya-vacuum-cleaner
+                entity: vacuum.demo_vacuum_1_first_floor
+                mode_labels:
+                  min: Минимальный
+                  medium: Средний
+                  high: Высокий
+                  max: Максимальный
+            type: custom:my-element
+            visibility:
+              - condition: state
+                entity: input_select.vybor_komnaty
+                state: loggia
+            grid_options:
+              columns: full
+        column_span: 4
+        visibility:
+          - condition: state
+            entity: input_select.vybor_komnaty
+            state: loggia
+      - type: grid
+        cards:
+          - title: ""
+            show_header: false
+            cards:
+              - title: Освещение
+                subtitle: Мастер-выключатель
+                tiles:
+                  - type: tile
+                    entity: light.dummy_living_room_light
+                    features:
+                      - type: light-brightness
+                    name: Общий свет
+                  - type: tile
+                    entity: light.dummy_mirror_light
+                    features:
+                      - type: light-brightness
+                    name: Зеркало
+                  - type: tile
+                    entity: light.bed_light
+                    features:
+                      - type: light-brightness
+                    name: Душевая
+                tap_action:
+                  action: none
+                hold_action:
+                  action: none
+                double_tap_action:
+                  action: none
+                base_path: /local
+                type: custom:emelya-light-panel-hui
+              - tap_action:
+                  action: more-info
+                hold_action:
+                  action: none
+                double_tap_action:
+                  action: none
+                base_path: /local
+                type: custom:emelya-vacuum-cleaner
+                entity: vacuum.demo_vacuum_0_ground_floor
+                mode_labels:
+                  min: Минимальный
+                  medium: Средний
+                  high: Высокий
+                  max: Максимальный
+                background_image: /api/image/serve/6776c3a946844a948f741c7b512bd7e4/original
+              - base_path: /local
+                type: custom:emelya-dryer-card
+                entity: switch.dryer
+                mode_entity: input_select.dryer
+                background_image: /api/image/serve/e9952b019b809985f6c0db5dd0b197f3/original
+              - base_path: /local
+                type: custom:emelya-washer-card
+                entity: switch.washer
+                mode_entity: input_select.washer
+                background_image: /api/image/serve/0b8cb3692ac5d281d807cbb40440d97e/original
+              - entity1: climate.office_thermostat
+                name1: Тёплый пол
+                entity2: climate.office_thermostat_cool
+                name2: Кондиционер
+                power_icon: /local/images/power.png
+                heat_icon: /local/images/heat.png
+                cool_icon: /local/images/cool.png
+                base_path: /local
+                type: custom:dual-thermostat-card
+            type: custom:my-element
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: input_select.vybor_komnaty
+                state: bathroom
+        column_span: 4
+        visibility:
+          - condition: state
+            entity: input_select.vybor_komnaty
+            state: bathroom
+      - type: grid
+        cards:
+          - title: ""
+            show_header: false
+            cards:
+              - title: Освещение
+                subtitle: Мастер-выключатель
+                tiles:
+                  - type: tile
+                    entity: light.dummy_living_room_light
+                    features:
+                      - type: light-brightness
+                    name: Общий свет
+                  - type: tile
+                    entity: light.office_rgbw_lights
+                    features:
+                      - type: light-brightness
+                    name: Лампа
+                  - type: tile
+                    entity: light.dummy_office_light
+                    features:
+                      - type: light-brightness
+                    name: Ванная
+                  - type: tile
+                    entity: light.bed_light
+                    features:
+                      - type: light-brightness
+                    name: Гардероб
+                tap_action:
+                  action: none
+                hold_action:
+                  action: none
+                double_tap_action:
+                  action: none
+                base_path: /local
+                type: custom:emelya-light-panel-hui
+              - tap_action:
+                  action: more-info
+                hold_action:
+                  action: none
+                double_tap_action:
+                  action: none
+                base_path: /local
+                type: custom:emelya-vacuum-cleaner
+                entity: vacuum.demo_vacuum_1_first_floor
+                mode_labels:
+                  min: Минимальный
+                  medium: Средний
+                  high: Высокий
+                  max: Максимальный
+              - base_path: /local
+                type: custom:emelya-breezer-card
+                entity: switch.breezer
+                mode_entity: input_select.breezer
+                background_image: /api/image/serve/7ee240e1098c726c27ec33852b6deaf2/original
+                label_on: Включено
+                label_off: Выключено
+              - entity1: climate.bedroom_thermostat
+                name1: Тёплый пол
+                entity2: climate.bedroom_thermostat_cool
+                name2: Кондиционер
+                power_icon: /local/images/power.png
+                heat_icon: /local/images/heat.png
+                cool_icon: /local/images/cool.png
+                base_path: /local
+                type: custom:dual-thermostat-card
+              - base_path: /local
+                type: custom:emelya-humidifier-card
+                entity: humidifier.humidifier
+                mode_entity: input_select.humidifier
+                mode_labels:
+                  auto: Авто
+                  manual: Ручной
+                  sleep: Спящий
+            type: custom:my-element
+            visibility:
+              - condition: state
+                entity: input_select.vybor_komnaty
+                state: bedroom
+            grid_options:
+              columns: full
+        column_span: 4
+        visibility:
+          - condition: state
+            entity: input_select.vybor_komnaty
+            state: bedroom
+      - type: grid
+        cards:
+          - title: ""
+            show_header: false
+            cards:
+              - title: Освещение
+                subtitle: Мастер-выключатель
+                tiles:
+                  - type: tile
+                    entity: light.dummy_living_room_light
+                    features:
+                      - type: light-brightness
+                    name: Общий свет
+                  - type: tile
+                    entity: light.entrance_color_white_lights
+                    name: Шкаф
+                    features:
+                      - type: light-brightness
+                  - type: tile
+                    entity: light.dummy_mirror_light
+                    features:
+                      - type: light-brightness
+                    name: Зеркало
+                tap_action:
+                  action: none
+                hold_action:
+                  action: none
+                double_tap_action:
+                  action: none
+                base_path: /local
+                type: custom:emelya-light-panel-hui
+              - entity1: climate.living_room_thermostat
+                name1: Тёплый пол
+                entity2: climate.living_room_thermostat_cool
+                name2: Кондиционер
+                power_icon: /local/images/power.png
+                heat_icon: /local/images/heat.png
+                cool_icon: /local/images/cool.png
+                base_path: /local
+                type: custom:dual-thermostat-card
+              - tap_action:
+                  action: more-info
+                hold_action:
+                  action: none
+                double_tap_action:
+                  action: none
+                base_path: /local
+                type: custom:emelya-vacuum-cleaner
+                entity: vacuum.demo_vacuum_0_ground_floor
+                mode_labels:
+                  min: Минимальный
+                  medium: Средний
+                  high: Высокий
+                  max: Максимальный
+            type: custom:my-element
+            visibility:
+              - condition: state
+                entity: input_select.vybor_komnaty
+                state: hallway
+            grid_options:
+              columns: full
+        column_span: 4
+        visibility:
+          - condition: state
+            entity: input_select.vybor_komnaty
+            state: hallway
+    max_columns: 4
+    title: Демо
+    cards: []
+    show_icon_and_title: true

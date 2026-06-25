@@ -635,7 +635,7 @@ class EmelyaDryerCardEditor extends LitElement {
     this._uploadError = "";
     this._dragOver = false;
   }
-  setConfig(config) { this._config = { ...config }; }
+  setConfig(config) { this._config = { ...config }; console.log("this._config:", this._config)}
   render() {
     if (!this._config) return html``;
     return html`
@@ -658,7 +658,7 @@ class EmelyaDryerCardEditor extends LitElement {
     const options = modeState?.attributes?.preset_modes
       || modeState?.attributes?.options
       || [];
-    const labels     = this._config?.mode_labels || {};
+    const labels = this._config?.mode_labels || {};
 
     return html`
       ${this._form([
